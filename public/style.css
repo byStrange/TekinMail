@@ -94,7 +94,7 @@ body {
 }
 
 /* ========================================================
-   SPLASH SCREEN (2-SECOND MANDATORY SILKY INTRO)
+   SPLASH SCREEN (SHOWN UNTIL THE APP IS READY)
    ======================================================== */
 .splash-screen {
   position: fixed;

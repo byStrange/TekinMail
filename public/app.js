@@ -4,20 +4,14 @@
 
 const STORAGE_KEY_AUTH = 'tekinmail_user_session';
 const STORAGE_KEY_HIDDEN = 'tekinmail_hidden_emails_';
-const SPLASH_MIN_DURATION = 2000;
-const splashStartTime = Date.now();
 
 function dismissSplashScreen() {
   const splash = document.getElementById('splashScreen');
   if (!splash) return;
-  const elapsed = Date.now() - splashStartTime;
-  const remaining = Math.max(0, SPLASH_MIN_DURATION - elapsed);
+  splash.classList.add('splash-fade-out');
   setTimeout(() => {
-    splash.classList.add('splash-fade-out');
-    setTimeout(() => {
-      splash.style.display = 'none';
-    }, 550);
-  }, remaining);
+    splash.style.display = 'none';
+  }, 550);
 }
 
 // DOM AUTH
@@ -710,7 +704,7 @@ formAddCustomEmail.addEventListener('submit', async (e) => {
       addEmailModal.classList.add('hidden');
       resetAddEmailModal();
       showToast(`+1 email qo'shildi: ${data.email.address}`);
-      // Yangi yaratilgan emailga o'tish (2 sekunlik silliq skeleton bilan)
+      // Yangi yaratilgan emailga o'tish
       selectEmailTab(data.email.address);
     } else {
       const errMsg = data.error || 'Email qoʻshishda xatolik';
@@ -1043,10 +1037,9 @@ window.selectEmailTab = async function(address) {
   isTabSwitching = true;
 
   try {
-    // 3. Orqa fonda yuklash va 2 soniya davomida silliq skeleton saqlash
-    const minDelayPromise = new Promise(resolve => setTimeout(resolve, 2000));
+    // 3. Yuklash: xatlar kelishi bilan darhol koʻrsatiladi
     const url = `/api/get-messages?email=${encodeURIComponent(address)}&offset=0&limit=${INBOX_PAGE_SIZE}`;
-    const fetchPromise = fetch(url, {
+    const data = await fetch(url, {
       headers: { 'Authorization': `Bearer ${currentUser.token}` }
     }).then(async r => {
       if (r.status === 401) {
@@ -1056,9 +1049,7 @@ window.selectEmailTab = async function(address) {
       return r.json();
     }).catch(err => ({ success: false, error: err.message }));
 
-    const [_, data] = await Promise.all([minDelayPromise, fetchPromise]);
-
-    // Agar foydalanuvchi shu 2 soniya ichida boshqa tabga o'tib ketgan bo'lsa — eskisi bekor qilinadi
+    // Agar foydalanuvchi yuklanish paytida boshqa tabga o'tib ketgan bo'lsa — eskisi bekor qilinadi
     if (reqId !== activeTabRequestId) {
       return;
     }
