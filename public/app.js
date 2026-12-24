@@ -46,6 +46,7 @@ const messagesListContainer = document.getElementById('messagesListContainer');
 // DOM WORKSPACE - MOBILE VIEW
 const btnMobileShowEmails = document.getElementById('btnMobileShowEmails');
 const btnMobileShowInbox = document.getElementById('btnMobileShowInbox');
+const btnMobileShowAdmin = document.getElementById('btnMobileShowAdmin');
 const mobileEmailsCount = document.getElementById('mobileEmailsCount');
 const mobileInboxCount = document.getElementById('mobileInboxCount');
 const colEmails = document.getElementById('colEmails');
@@ -53,23 +54,37 @@ const colInbox = document.getElementById('colInbox');
 
 let currentMobileView = 'inbox';
 
-function switchMobileView(view) {
-  currentMobileView = view;
-  if (view === 'emails') {
-    if (btnMobileShowEmails) btnMobileShowEmails.classList.add('active');
-    if (btnMobileShowInbox) btnMobileShowInbox.classList.remove('active');
-    if (colEmails) colEmails.classList.remove('mobile-hidden');
-    if (colInbox) colInbox.classList.add('mobile-hidden');
-  } else {
-    if (btnMobileShowInbox) btnMobileShowInbox.classList.add('active');
-    if (btnMobileShowEmails) btnMobileShowEmails.classList.remove('active');
-    if (colEmails) colEmails.classList.add('mobile-hidden');
-    if (colInbox) colInbox.classList.remove('mobile-hidden');
-  }
+function isAdminPanelOpen() {
+  const adminWs = document.getElementById('adminWorkspace');
+  return Boolean(adminWs && !adminWs.classList.contains('hidden'));
 }
 
-if (btnMobileShowEmails) btnMobileShowEmails.addEventListener('click', () => switchMobileView('emails'));
-if (btnMobileShowInbox) btnMobileShowInbox.addEventListener('click', () => switchMobileView('inbox'));
+// Pastki tab bar: ochiq boʻlimni belgilash
+function updateMobileTabs() {
+  const current = isAdminPanelOpen() ? 'admin' : currentMobileView;
+  [[btnMobileShowInbox, 'inbox'], [btnMobileShowEmails, 'emails'], [btnMobileShowAdmin, 'admin']].forEach(([btn, view]) => {
+    if (!btn) return;
+    btn.classList.toggle('active', view === current);
+    if (view === current) btn.setAttribute('aria-current', 'page');
+    else btn.removeAttribute('aria-current');
+  });
+}
+
+function switchMobileView(view) {
+  currentMobileView = view === 'emails' ? 'emails' : 'inbox';
+  if (colEmails) colEmails.classList.toggle('mobile-hidden', currentMobileView !== 'emails');
+  if (colInbox) colInbox.classList.toggle('mobile-hidden', currentMobileView !== 'inbox');
+  updateMobileTabs();
+}
+
+function openMobileTab(view) {
+  if (isAdminPanelOpen()) showWorkspace();
+  switchMobileView(view);
+}
+
+if (btnMobileShowEmails) btnMobileShowEmails.addEventListener('click', () => openMobileTab('emails'));
+if (btnMobileShowInbox) btnMobileShowInbox.addEventListener('click', () => openMobileTab('inbox'));
+if (btnMobileShowAdmin) btnMobileShowAdmin.addEventListener('click', () => { if (!isAdminPanelOpen()) showAdminPanel(); });
 
 window.addEventListener('resize', () => {
   if (window.innerWidth <= 900) {
@@ -364,6 +379,7 @@ function showWorkspace() {
       adminNavSwitcher.classList.add('hidden');
     }
   }
+  if (btnMobileShowAdmin) btnMobileShowAdmin.classList.toggle('hidden', !(currentUser && currentUser.is_admin));
 
   // Active tab indicator
   const btnTabWorkspace = document.getElementById('btnTabWorkspace');
@@ -376,6 +392,8 @@ function showWorkspace() {
 
   if (window.innerWidth <= 900) {
     switchMobileView('inbox');
+  } else {
+    updateMobileTabs();
   }
 
   loadEmails();
@@ -402,6 +420,7 @@ function showAdminPanel() {
   badgeFullName.textContent = currentUser.full_name || 'Admin';
   badgeUsername.textContent = '@' + (currentUser.username || 'admin');
 
+  updateMobileTabs();
   loadAdminUsers();
 }
 
@@ -994,6 +1013,15 @@ function renderInboxTabs() {
   inboxFilterTabs.innerHTML = html;
 }
 
+// Tanlangan tab koʻrinib tursin (tablar koʻp boʻlganda ekrandan tashqarida qoladi)
+function scrollActiveTabIntoView() {
+  const tab = inboxFilterTabs.querySelector('.filter-tab.active');
+  if (!tab) return;
+  const box = inboxFilterTabs.getBoundingClientRect();
+  const t = tab.getBoundingClientRect();
+  inboxFilterTabs.scrollLeft += (t.left + t.width / 2) - (box.left + box.width / 2);
+}
+
 window.selectEmailTab = async function(address) {
   if (window.innerWidth <= 900) {
     switchMobileView('inbox');
@@ -1001,6 +1029,7 @@ window.selectEmailTab = async function(address) {
 
   activeFilter = address;
   renderInboxTabs();
+  scrollActiveTabIntoView();
   renderEmails(); // Chap tomonda tanlangan kartani ajratib ko'rsatish
 
   // 1. Darhol boshqa tab xatlarini yashirib, Skeleton yuklashni ko'rsatamiz
@@ -1492,6 +1521,13 @@ function tmBuildEmailDoc(rawHtml) {
         html, body { margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; box-sizing: border-box; overflow-y: auto !important; overflow-x: auto !important; -webkit-overflow-scrolling: touch; }
         img { max-width: 100%; height: auto; }
         table { max-width: 100%; }
+        /* Telefon: 600px ga moʻljallangan xatlar ekranga sigʻsin */
+        @media (max-width: 599px) {
+          :is(table, td, th, div):not([style*="max-width"]) { max-width: 100vw !important; box-sizing: border-box; }
+          table[width], table[style*="width"], div[style*="width"] { min-width: 0 !important; }
+          td, p, a, pre { overflow-wrap: break-word; }
+          pre { white-space: pre-wrap; }
+        }
         ::-webkit-scrollbar { width: 8px; height: 8px; }
         ::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.05); }
         ::-webkit-scrollbar-thumb { background: rgba(0, 0, 0, 0.25); border-radius: 4px; }
@@ -1640,15 +1676,17 @@ function startSync() {
 
 window.copyToClipboard = function(text, event) {
   if (event) event.stopPropagation();
-  navigator.clipboard.writeText(text).then(() => {
-    showToast(`Nusxalandi: ${text}`);
+  tmCopyText(text).then(ok => {
+    showToast(ok ? `Nusxalandi: ${text}` : 'Nusxalab boʻlmadi');
   });
 };
 
+let toastTimer = null;
 function showToast(text) {
   toastMsg.textContent = text;
   toast.classList.remove('hidden');
-  setTimeout(() => toast.classList.add('hidden'), 2200);
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.add('hidden'), 2200);
 }
 
 function escapeHtml(str) {

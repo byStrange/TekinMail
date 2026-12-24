@@ -2,7 +2,7 @@
 <html lang="uz">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>TekinMail // Developer Documentation & Architecture Guide</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg viewBox='0 0 24 24' fill='none' xmlns='http://www.w3.org/2000/svg'><circle cx='12' cy='12' r='12' fill='%230284C7'/><path d='M16 12C16 14.2091 14.2091 16 12 16C9.79086 16 8 14.2091 8 12C8 9.79086 9.79086 8 12 8C14.2091 8 16 9.79086 16 12ZM16 12V13.5C16 14.8807 17.1193 16 18.5 16V16C19.8807 16 21 14.8807 21 13.5V12C21 7.02944 16.9706 3 12 3C7.02944 3 3 7.02944 3 12C3 16.9706 7.02944 21 12 21H16' stroke='%23FFFFFF' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -500,10 +500,61 @@
     }
 
     @media (max-width: 768px) {
-      .doc-layout { grid-template-columns: 1fr; }
-      .doc-sidebar { display: none; }
-      .doc-content { padding: 24px 20px 60px; }
-      .grid-2 { grid-template-columns: 1fr; }
+      .doc-layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
+      html { scroll-padding-top: 124px; }
+      .doc-nav {
+        height: auto;
+        min-height: 60px;
+        padding: env(safe-area-inset-top, 0px) 16px 0;
+      }
+      .doc-badge { display: none; }
+      .nav-actions { gap: 8px; }
+      .nav-btn { min-height: 44px; display: inline-flex; align-items: center; font-size: 13px; }
+
+      /* Yon menyu oʻrniga: gorizontal boʻlimlar qatori */
+      .doc-sidebar {
+        top: calc(60px + env(safe-area-inset-top, 0px));
+        z-index: 90;
+        height: auto;
+        min-width: 0;
+        flex-direction: row;
+        gap: 8px;
+        padding: 6px 16px;
+        overflow: auto hidden;
+        scrollbar-width: none;
+        background: var(--bg-base);
+        border-right: none;
+        border-bottom: 1px solid var(--border-base);
+      }
+      .doc-sidebar::-webkit-scrollbar { display: none; }
+      .sidebar-search, .sidebar-group-title, .pill-green { display: none; }
+      .sidebar-links { flex-direction: row; gap: 8px; }
+      .sidebar-link, .sidebar-link.active {
+        min-height: 44px;
+        padding: 0 14px;
+        white-space: nowrap;
+        color: var(--text-muted);
+        font-weight: 500;
+        background: var(--bg-card);
+        border: 1px solid var(--border-base);
+        border-radius: 999px;
+      }
+
+      .doc-content { min-width: 0; padding: 24px 16px calc(48px + env(safe-area-inset-bottom, 0px)); overflow: visible; }
+      .doc-title { font-size: 26px; }
+      .doc-hero { margin-bottom: 32px; padding-bottom: 24px; }
+      .doc-section { margin-bottom: 40px; scroll-margin-top: 0; }
+      .section-heading { font-size: 20px; line-height: 1.3; }
+      .section-heading::before { flex-shrink: 0; }
+      .doc-text { font-size: 15.5px; }
+      .card-desc { font-size: 14.5px; }
+      .doc-card, .doc-text, .callout { overflow-wrap: anywhere; }
+      .grid-2 { grid-template-columns: minmax(0, 1fr); }
+      .step-content, .callout > * { min-width: 0; }
+      .btn-copy-code { min-height: 44px; padding: 0 14px; font-size: 13px; }
+      .code-header { padding: 4px 6px 4px 14px; }
+      .arch-diagram-wrap { padding: 16px; }
+      .arch-diagram-wrap svg { min-width: 680px; }
     }
   </style>
 </head>

@@ -210,6 +210,27 @@ body {
   letter-spacing: -0.4px;
 }
 
+.nav-actions-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.nav-docs-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #38bdf8;
+  text-decoration: none;
+  padding: 5px 10px;
+  background: rgba(2, 132, 199, 0.15);
+  border: 1px solid rgba(2, 132, 199, 0.3);
+  border-radius: 6px;
+  transition: 0.2s;
+}
+
 /* USER PROFILE BADGE */
 .user-profile-badge {
   background: var(--card-bg);
@@ -1531,13 +1552,6 @@ body {
 }
 
 /* ========================================================
-   MOBILE SEGMENTED SWITCHER (HIDDEN ON DESKTOP & TABLET)
-   ======================================================== */
-.mobile-view-switcher {
-  display: none;
-}
-
-/* ========================================================
    WORKSPACE GRID (DESKTOP DEFAULT)
    ======================================================== */
 .workspace-grid {
@@ -2807,46 +2821,6 @@ html {
 
   .profile-handle {
     display: none;
-  }
-
-  /* MOBILE SEGMENTED VIEW SWITCHER */
-  .mobile-view-switcher {
-    display: flex;
-    background: var(--panel-header);
-    border: 1px solid var(--panel-border);
-    border-radius: var(--radius-md);
-    padding: 4px;
-    gap: 4px;
-    width: 100%;
-  }
-
-  .mobile-switch-btn {
-    flex: 1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    padding: 10px;
-    border: none;
-    border-radius: var(--radius-sm);
-    background: transparent;
-    color: var(--text-muted);
-    font-family: var(--font-sans);
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.15s ease;
-  }
-
-  .mobile-switch-btn:hover {
-    color: #ffffff;
-  }
-
-  .mobile-switch-btn.active {
-    background: #1e1e24;
-    color: #ffffff;
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
-    border-left: 2px solid var(--accent-sky);
   }
 
   /* WORKSPACE CONTAINER ON MOBILE */
