@@ -30,8 +30,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap">
-  <link rel="stylesheet" href="/style.css?v=3.6">
-  <link rel="stylesheet" href="/mobile.css?v=3.6">
+  <link rel="stylesheet" href="/style.css?v=3.7">
+  <link rel="stylesheet" href="/mobile.css?v=3.7">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -43,31 +43,13 @@
     "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
   }
   </script>
+  <script>
+    // Kirgan foydalanuvchiga login sahifasi bir lahza ham koʻrinmasin
+    try { if (localStorage.getItem('tekinmail_user_session')) document.documentElement.classList.add('has-session'); } catch (e) {}
+  </script>
 </head>
 <body>
   <a class="skip-link" href="#authCardBox">Asosiy kontentga oʻtish</a>
-  <!-- 0. SPLASH SCREEN (SHOWN UNTIL THE APP IS READY) -->
-  <div id="splashScreen" class="splash-screen" aria-hidden="true" role="presentation">
-    <div class="splash-content">
-      <div class="splash-logo-wrap">
-        <div class="splash-pulse-ring"></div>
-        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <circle cx="12" cy="12" r="12" fill="#0284C7"/>
-          <path d="M16 12C16 14.2091 14.2091 16 12 16C9.79086 16 8 14.2091 8 12C8 9.79086 9.79086 8 12 8C14.2091 8 16 9.79086 16 12ZM16 12V13.5C16 14.8807 17.1193 16 18.5 16V16C19.8807 16 21 14.8807 21 13.5V12C21 7.02944 16.9706 3 12 3C7.02944 3 3 7.02944 3 12C3 16.9706 7.02944 21 12 21H16" 
-                stroke="#FFFFFF" 
-                stroke-width="1.8" 
-                stroke-linecap="round" 
-                stroke-linejoin="round"/>
-        </svg>
-      </div>
-      <div class="splash-brand-title">TekinMail</div>
-      <div class="splash-brand-subtitle">made by MR</div>
-      <div class="splash-progress-track">
-        <div class="splash-progress-bar"></div>
-      </div>
-    </div>
-  </div>
-
   <div class="app-root">
     <!-- TOP HEADER -->
     <header class="top-nav hidden" id="topNav">
@@ -964,7 +946,7 @@
     </div>
   </div>
 
-  <script src="/app.js?v=3.6" defer></script>
-  <script src="/mobile.js?v=3.6" defer></script>
+  <script src="/app.js?v=3.7" defer></script>
+  <script src="/mobile.js?v=3.7" defer></script>
 </body>
 </html>

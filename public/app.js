@@ -5,15 +5,6 @@
 const STORAGE_KEY_AUTH = 'tekinmail_user_session';
 const STORAGE_KEY_HIDDEN = 'tekinmail_hidden_emails_';
 
-function dismissSplashScreen() {
-  const splash = document.getElementById('splashScreen');
-  if (!splash) return;
-  splash.classList.add('splash-fade-out');
-  setTimeout(() => {
-    splash.style.display = 'none';
-  }, 550);
-}
-
 // DOM AUTH
 const authScreen = document.getElementById('authScreen');
 const mainWorkspace = document.getElementById('mainWorkspace');
@@ -318,7 +309,6 @@ function checkSession() {
     localStorage.removeItem(STORAGE_KEY_AUTH);
   }
   showAuth();
-  dismissSplashScreen();
 }
 
 function saveSession(user, token) {
@@ -343,6 +333,7 @@ btnLogout.addEventListener('click', logout);
 const topNav = document.getElementById('topNav');
 
 function showAuth() {
+  document.documentElement.classList.remove('has-session');
   document.body.classList.remove('workspace-active');
   authScreen.classList.remove('hidden');
   mainWorkspace.classList.add('hidden');
@@ -528,8 +519,6 @@ async function loadEmails(opts = {}) {
   } catch (err) {
     console.warn('Load emails failed:', err);
     emailsHydrated = true;
-  } finally {
-    dismissSplashScreen();
   }
 }
 
@@ -2049,7 +2038,9 @@ window.adminViewMessage = function(msgId) {
 };
 
 // BOOTSTRAP
-loadPublicConfig().finally(() => checkSession());
+// Sessiya serverni kutmasdan ochiladi; domenlar fonda yuklanadi
+checkSession();
+loadPublicConfig().then(() => { if (currentUser) applyDomainToWorkspace(); });
 
 // Global Escape closes open modals
 document.addEventListener('keydown', (e) => {
