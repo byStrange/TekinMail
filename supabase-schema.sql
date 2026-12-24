@@ -133,7 +133,7 @@ ALTER TABLE public.audit_logs ENABLE ROW LEVEL SECURITY;
 CREATE INDEX IF NOT EXISTS idx_messages_created_at ON public.messages(created_at);
 
 -- Optional: store domain separately (address already contains it)
--- MAIL_DOMAINS env: comma-separated list e.g. bombaclat.uz,other.uz
+-- MAIL_DOMAINS env: comma-separated list e.g. ukam.uk,other.uz
 -- MESSAGE_TTL_DAYS (default 30), CRON_SECRET for /api/cleanup-old-messages
 
 -- ========================================================

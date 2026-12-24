@@ -3,7 +3,7 @@
 > **Dunyo darajasidagi vaqtinchalik pochta (Disposable Email) infratuzilmasi.**
 > Cloudflare Email Routing & Workers, Vercel Serverless Functions va Supabase PostgreSQL asosida qurilgan, 100% real vaqtda xat qabul qiluvchi ochiq kodli tizim.
 
-[![Domain](https://img.shields.io/badge/Domain-bombaclat.uz-0284C7?style=flat-square&logo=cloudflare)](https://bombaclat.uz)
+[![Domain](https://img.shields.io/badge/Domain-ukam.uk-0284C7?style=flat-square&logo=cloudflare)](https://ukam.uk)
 [![Platform](https://img.shields.io/badge/Platform-Vercel%20Serverless-black?style=flat-square&logo=vercel)](https://tekinmail.vercel.app)
 [![Database](https://img.shields.io/badge/Database-Supabase%20PostgreSQL-3ECF8E?style=flat-square&logo=supabase)](https://supabase.com)
 [![Status](https://img.shields.io/badge/Status-100%25%20Production%20Ready-brightgreen?style=flat-square)](#)
@@ -42,7 +42,7 @@ TekinMail an'anaviy og'ir SMTP serverlar (Postfix/Exim/Dovecot) o'rniga zamonavi
                                       │ (2. Spam filtr, SPF/DKIM tekshiruvi)
                                       ▼
                       [ Cloudflare Email Routing ]
-                       (Catch-all Rule: *@bombaclat.uz)
+                       (Catch-all Rule: *@ukam.uk)
                                       │
                                       │ (3. Raw MIME stream uzatish)
                                       ▼
@@ -78,7 +78,7 @@ TekinMail an'anaviy og'ir SMTP serverlar (Postfix/Exim/Dovecot) o'rniga zamonavi
 ## ✨ Asosiy Imkoniyatlar
 
 * **100% Jonli Xat Qabul Qilish:** Tashqi dunyodagi istalgan xizmatdan (Claude, ChatGPT, GitHub, Google, va boshqalar) xatlar 0.5–1 soniya ichida yetib keladi.
-* **Cheksiz Virtual Emaillar (+1 Add):** Foydalanuvchi bir tugma bilan o'ziga yangi `@bombaclat.uz` prefiksli manzil yaratishi mumkin.
+* **Cheksiz Virtual Emaillar (+1 Add):** Foydalanuvchi bir tugma bilan o'ziga yangi `@ukam.uk` prefiksli manzil yaratishi mumkin.
 * **Haqiqiy 1:1 Vizual HTML Email Ko'rinishi:** Xatlar xom kod emas, xuddi Apple Mail yoki Gmail kabi rasmlar, logolar, shriftlar va bosiladigan havolalar bilan original ko'rinishida ochiladi.
 * **Toza Snippetlar:** Quoted-printable (`=3D`, `=\n`) va HTML teglar avtomatik tozalanib, inbox ro'yxatida chiroyli qisqa matn ko'rsatiladi.
 * **Cross-Origin Rasmlarni To'siqsiz Yuklash:** `<meta name="referrer" content="no-referrer">` va `referrerpolicy="no-referrer"` integratsiyasi orqali korporativ serverlar (masalan `claude.ai`) rasmlarni bloklamaydi.
@@ -162,13 +162,13 @@ erDiagram
 3. **Environment Variables** bo'limiga quyidagilarni kiriting:
    * `SUPABASE_URL` = `https://<sizning-loyiha>.supabase.co`
    * `SUPABASE_SERVICE_ROLE_KEY` = `<sizning-service-role-key>`
-   * `MAIL_DOMAIN` = `bombaclat.uz`
+   * `MAIL_DOMAIN` = `ukam.uk`
 4. **Deploy** tugmasini bosing (Ilova `https://tekinmail.vercel.app` manzilida ishga tushadi).
 
 ---
 
 ### 3-bosqich: Cloudflare DNS va Email Routing
-1. Cloudflare boshqaruv panelida `bombaclat.uz` domenini oching.
+1. Cloudflare boshqaruv panelida `ukam.uk` domenini oching.
 2. **DNS ➔ Records** bo'limidan barcha eski `MX` va eski `TXT` (SPF) yozuvlarini o'chiring.
 3. Chap menyudan **Email ➔ Email Routing** bo'limiga kiring.
 4. **"Onboard Domain"** (yoki **"Enable Email Routing"**) tugmasini bosing:
@@ -228,7 +228,7 @@ export default {
 };
 ```
 4. **Save and deploy** bosing.
-5. `bombaclat.uz` domeniga qaytib, **Email ➔ Routing rules ➔ Catch-all rule** ni tahrirlang:
+5. `ukam.uk` domeniga qaytib, **Email ➔ Routing rules ➔ Catch-all rule** ni tahrirlang:
    * **Action:** `Send to a Worker`
    * **Worker:** `tekinmail-receiver`
    * **Status:** `Active / Enabled`
@@ -258,7 +258,7 @@ Cloudflare Worker orqali kelgan xatlarni qabul qilib, Supabase bazasiga saqlovch
 **Body (JSON):**
 ```json
 {
-  "to": "claude@bombaclat.uz",
+  "to": "claude@ukam.uk",
   "from": "no-reply@anthropic.com",
   "from_name": "Anthropic",
   "subject": "Your secure link to Claude.ai is here",
@@ -274,7 +274,7 @@ Cloudflare Worker orqali kelgan xatlarni qabul qilib, Supabase bazasiga saqlovch
   "success": true,
   "message": {
     "id": "e4b6c8d2-...",
-    "email_address": "claude@bombaclat.uz",
+    "email_address": "claude@ukam.uk",
     "subject": "Your secure link to Claude.ai is here"
   }
 }
@@ -289,7 +289,7 @@ Foydalanuvchining ma'lum bir email manzilini va unga kelgan barcha xatlarini baz
 **Body (JSON):**
 ```json
 {
-  "address": "claude@bombaclat.uz"
+  "address": "claude@ukam.uk"
 }
 ```
 
