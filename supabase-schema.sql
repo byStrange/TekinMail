@@ -133,7 +133,7 @@ ALTER TABLE public.audit_logs ENABLE ROW LEVEL SECURITY;
 CREATE INDEX IF NOT EXISTS idx_messages_created_at ON public.messages(created_at);
 
 -- Optional: store domain separately (address already contains it)
--- MAIL_DOMAINS env: comma-separated list e.g. ukam.uk,other.uz
+-- MAIL_DOMAINS env: comma-separated list e.g. gmailmi.com,other.uz
 -- MESSAGE_TTL_DAYS (default 30), CRON_SECRET for /api/cleanup-old-messages
 
 -- ========================================================
@@ -177,3 +177,17 @@ CREATE INDEX IF NOT EXISTS idx_messages_user_email ON public.messages(user_id, e
 -- Qo'lda tozalash (xohlasangiz): barcha banned emaillar va ularning xatlari
 -- DELETE FROM public.messages WHERE email_address IN (SELECT address FROM public.email_bans WHERE status = 'banned');
 -- DELETE FROM public.emails   WHERE address       IN (SELECT address FROM public.email_bans WHERE status = 'banned');
+
+
+-- ========================================================
+-- TELEGRAM BOT (har email = guruhdagi bitta topic)
+-- Supabase -> SQL Editor da BIR MARTA ishga tushiring (qayta ishga tushirsa ham xavfsiz).
+-- ========================================================
+ALTER TABLE public.emails   ADD COLUMN IF NOT EXISTS telegram_topic_id BIGINT;
+-- NULL = Telegramga yuborilmaydi (eski xatlar), pending / sending / sent / failed
+ALTER TABLE public.messages ADD COLUMN IF NOT EXISTS telegram_status TEXT;
+ALTER TABLE public.messages ADD COLUMN IF NOT EXISTS telegram_claimed_at TIMESTAMP WITH TIME ZONE;
+CREATE INDEX IF NOT EXISTS idx_messages_telegram_queue ON public.messages(created_at)
+  WHERE telegram_status IN ('pending', 'sending');
+CREATE UNIQUE INDEX IF NOT EXISTS idx_emails_telegram_topic ON public.emails(telegram_topic_id)
+  WHERE telegram_topic_id IS NOT NULL;

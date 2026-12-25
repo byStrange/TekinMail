@@ -2,6 +2,12 @@ import { setCors, handleOptions } from './_cors.js';
 import { setSecurityHeaders } from './_utils.js';
 
 export default async function handler(req, res) {
+  // Telegram webhook (/api/telegram). Alohida function emas: Hobby 12-function limiti.
+  if (req.query?.action === 'telegram') {
+    const { handleTelegramWebhook } = await import('./_telegram.js');
+    return handleTelegramWebhook(req, res);
+  }
+
   setSecurityHeaders(res);
   setCors(req, res, 'GET, OPTIONS');
 
@@ -39,10 +45,18 @@ export default async function handler(req, res) {
       const deleted = Array.isArray(data) ? data.length : 0;
       const loginCutoff = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
       await supabase.from('login_attempts').delete().lt('created_at', loginCutoff);
+      const { deliverPending } = await import('./_telegram.js');
+      await deliverPending(supabase, 20);
       return res.status(200).json({ success: true, deleted, cutoff, ttlDays: days });
     } catch (err) {
       return res.status(500).json({ success: false, error: err.message || 'cleanup failed' });
     }
+  }
+
+  // 0a. Telegramdagi "Asl ko'rinish" tugmasi (imzolangan havola)
+  if (req.query?.action === 'view-mail') {
+    const { renderMail } = await import('./_telegram.js');
+    return renderMail(req, res);
   }
 
   // 0b. Eski xatlarni skanerlab ban holatlarini tiklash (tizimga kirgan foydalanuvchi)

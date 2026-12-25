@@ -13,7 +13,7 @@ function fakeSupabase({ failWith } = {}) {
   };
   return { calls, from: (t) => ({ upsert: (p, o) => chain('upsert', t, p, o), update: (p) => chain('update', t, p) }) };
 }
-const rec = { id: 'e1', user_id: 'u1', address: '90@ukam.uk' };
+const rec = { id: 'e1', user_id: 'u1', address: '90@gmailmi.com' };
 
 test('banned -> email_bans upsert (address,service bo\'yicha)', async () => {
   const sb = fakeSupabase();
@@ -32,7 +32,7 @@ test('lifted -> faqat mavjud banned yozuvni yangilaydi (yangi yozuv yaratmaydi)'
   const r = await applyDetection(sb, rec, 'm2', 'Reinstated', { service: 'anthropic', label: 'Anthropic', event: 'lifted', evidence: 'x' });
   assert.equal(r.applied, true);
   assert.equal(sb.calls[0].op, 'update');
-  assert.deepEqual(sb.calls[0].filters.sort(), [['address', '90@ukam.uk'], ['service', 'anthropic'], ['status', 'banned']].sort());
+  assert.deepEqual(sb.calls[0].filters.sort(), [['address', '90@gmailmi.com'], ['service', 'anthropic'], ['status', 'banned']].sort());
 });
 
 test('detection null -> bazaga hech narsa yozilmaydi', async () => {

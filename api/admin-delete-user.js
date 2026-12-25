@@ -3,6 +3,7 @@ import { requireAdmin } from './_auth.js';
 import { writeAudit, getClientIp } from './_audit.js';
 import { setCors, handleOptions } from './_cors.js';
 import { parseBody, isValidUuid, setSecurityHeaders, jsonError, jsonOk } from './_utils.js';
+import { getTopicIds, deleteTopics } from './_telegram.js';
 
 export default async function handler(req, res) {
   setCors(req, res, 'POST, OPTIONS');
@@ -27,6 +28,7 @@ export default async function handler(req, res) {
       return jsonError(res, 400, 'O\u02bbz admin akkauntingizni o\u02bbchira olmaysiz');
     }
 
+    const topicIds = await getTopicIds(supabase, targetUserId);
     await supabase.from('messages').delete().eq('user_id', targetUserId);
     await supabase.from('emails').delete().eq('user_id', targetUserId);
 
@@ -45,6 +47,7 @@ export default async function handler(req, res) {
       console.error('[admin-delete-user] auth:', e?.message);
     }
 
+    await deleteTopics(topicIds);
     await writeAudit('user_deleted', {
       userId: admin.userId,
       username: admin.username,

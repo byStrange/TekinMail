@@ -576,7 +576,7 @@
 
     <div class="nav-actions">
       <a href="https://github.com/mrdevs2011/TekinMail" target="_blank" class="nav-btn">GitHub</a>
-      <a href="https://tekinmail.vercel.app" class="nav-btn nav-btn-primary">Jonli Ilova ↗</a>
+      <a href="https://tekinmail-seven.vercel.app" class="nav-btn nav-btn-primary">Jonli Ilova ↗</a>
     </div>
   </header>
 
@@ -741,7 +741,7 @@
       }
 
       // 3. TekinMail Vercel API backendiga JSON Webhook yuboramiz
-      const targetApiUrl = env.TEKINMAIL_API_URL || 'https://tekinmail.vercel.app/api/incoming-email';
+      const targetApiUrl = env.TEKINMAIL_API_URL || 'https://tekinmail-seven.vercel.app/api/incoming-email';
 
       const res = await fetch(targetApiUrl, {
         method: 'POST',

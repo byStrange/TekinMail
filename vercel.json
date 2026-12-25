@@ -2,6 +2,14 @@
   "version": 2,
   "rewrites": [
     {
+      "source": "/api/telegram",
+      "destination": "/api/config?action=telegram"
+    },
+    {
+      "source": "/api/view-mail",
+      "destination": "/api/config?action=view-mail"
+    },
+    {
       "source": "/api/cleanup-old-messages",
       "destination": "/api/config?action=cleanup"
     },

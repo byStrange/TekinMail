@@ -1,6 +1,8 @@
 import { getSupabase } from './_supabase.js';
 import { setCors, handleOptions } from './_cors.js';
 import { setSecurityHeaders, parseBody } from './_utils.js';
+import PostalMime from 'postal-mime';
+import { queueMessage, deliverPending, markBan } from './_telegram.js';
 import { detectAccountStatus, applyDetection } from './_ban-detector.js';
 
 // Quoted-Printable (e.g. =3D -> =, =\n -> '') decoder
@@ -113,6 +115,22 @@ function parseEmailPayload(rawText, initialBody, initialHtml) {
   return { text, html };
 }
 
+// Raw MIME ni to'liq ajratish: base64, ichma-ich multipart, charset va sarlavhalar.
+// Raw bo'lmasa yoki xato bo'lsa null — eski parser ishlaydi.
+export async function parseRawMime(raw) {
+  if (!raw) return null;
+  try {
+    const mail = await PostalMime.parse(raw);
+    const html = (mail.html || '').trim();
+    const text = (mail.text || '').trim() || stripHtml(html);
+    if (!text && !html) return null;
+    return { text, html, subject: mail.subject || '', from: mail.from || null };
+  } catch (e) {
+    console.warn('[incoming-email] MIME parse failed:', e && e.message);
+    return null;
+  }
+}
+
 // Parse sender into clean display name and valid email address
 function parseSender(fromNameRaw, fromAddressRaw, fallbackDomain = 'mail.local') {
   let displayName = (fromNameRaw || '').trim();
@@ -193,16 +211,19 @@ export default async function handler(req, res) {
     }
 
     const to_email = (body?.to || body?.recipient || body?.email_address || '').trim().toLowerCase();
-    const rawFromName = decodeMimeHeader(body?.from_name || body?.sender_name || '');
+    const mime = await parseRawMime(body?.raw);
+    const rawFromName = mime?.from?.address
+      ? `${(mime.from.name || '').replace(/["<>]/g, '')} <${mime.from.address}>`
+      : decodeMimeHeader(body?.from_name || body?.sender_name || '');
     const _fallbackDomain = (process.env.MAIL_DOMAIN || 'mail.local').trim().toLowerCase();
     const rawFromAddress = body?.from || body?.from_address || '';
-    let subject = cleanSubject(decodeMimeHeader(body?.subject || 'Mavzusiz'));
+    let subject = cleanSubject(mime?.subject || decodeMimeHeader(body?.subject || 'Mavzusiz'));
 
     // Toza nom va email manzilini ajratib olamiz
     const { displayName: from_name, email: from_address } = parseSender(rawFromName, rawFromAddress, _fallbackDomain);
 
     // MIME va HTML/Plain textni 1:1 mukammal ajratish
-    const parsed = parseEmailPayload(body?.raw || '', body?.body || body?.text || '', body?.html || '');
+    const parsed = mime || parseEmailPayload(body?.raw || '', body?.body || body?.text || '', body?.html || '');
     const MAX_BODY = 200_000;
     const MAX_SUBJECT = 500;
     let cleanText = parsed.text || 'Xat matni mavjud emas';
@@ -262,6 +283,15 @@ export default async function handler(req, res) {
       }
     } catch (e) {
       console.warn('[incoming-email] ban detect failed:', e && e.message);
+    }
+
+    // Telegram (xato bo'lsa xat bazada qoladi, keyingi safar qayta yuboriladi)
+    try {
+      await queueMessage(supabase, insertedMsg.id);
+      await deliverPending(supabase);
+      if (banInfo) await markBan(supabase, emailRecord.id);
+    } catch (e) {
+      console.warn('[incoming-email] telegram failed:', e && e.message);
     }
 
     return res.status(200).json({ success: true, message: insertedMsg, ban: banInfo });

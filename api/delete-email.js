@@ -2,6 +2,8 @@ import { getSupabase } from './_supabase.js';
 import { setCors, handleOptions } from './_cors.js';
 import { verifySessionToken } from './_auth.js';
 import { parseBody, getBearerToken, setSecurityHeaders, jsonError, jsonOk } from './_utils.js';
+import { deleteAddress } from './_emails.js';
+import { getTopicIds, deleteTopics } from './_telegram.js';
 
 export default async function handler(req, res) {
   setCors(req, res, 'POST, OPTIONS');
@@ -24,6 +26,7 @@ export default async function handler(req, res) {
 
       const uid = session.userId;
       const removed = [];
+      const topicIds = [];
       // Supabase bir so'rovda cheklangan qator qaytaradi, shuning uchun bo'laklab o'chiramiz
       for (let round = 0; round < 60; round++) {
         let rows;
@@ -48,6 +51,8 @@ export default async function handler(req, res) {
         const chunk = [...new Set((rows || []).map((r) => r.address))];
         if (chunk.length === 0) break;
 
+        topicIds.push(...await getTopicIds(supabase, uid, chunk));
+
         // Faqat shu foydalanuvchining ma'lumotlari (user_id har doim filtrda)
         await supabase.from('messages').delete().eq('user_id', uid).in('email_address', chunk);
         await supabase.from('email_bans').delete().eq('user_id', uid).in('address', chunk);
@@ -63,6 +68,7 @@ export default async function handler(req, res) {
         if (scope === 'all' && (!del || del.length === 0)) break;
       }
 
+      await deleteTopics(topicIds);
       return jsonOk(res, { scope, deleted: removed.length, addresses: removed });
     }
 
@@ -71,23 +77,10 @@ export default async function handler(req, res) {
       return jsonError(res, 400, 'Email manzili ko\u02bbrsatilmadi');
     }
 
-    await supabase
-      .from('messages')
-      .delete()
-      .eq('user_id', session.userId)
-      .eq('email_address', address);
-
-    const { data: deleted, error } = await supabase
-      .from('emails')
-      .delete()
-      .eq('user_id', session.userId)
-      .eq('address', address)
-      .select('id');
-
-    if (error) return jsonError(res, 500, error.message);
-    if (!deleted || deleted.length === 0) {
-      return jsonError(res, 404, 'Email topilmadi');
-    }
+    const topicIds = await getTopicIds(supabase, session.userId, [address]);
+    const result = await deleteAddress(supabase, { userId: session.userId, address });
+    if (!result.ok) return jsonError(res, result.status, result.error);
+    await deleteTopics(topicIds);
 
     return jsonOk(res, { message: 'Email butunlay o\u02bbchirildi', address });
   } catch (err) {

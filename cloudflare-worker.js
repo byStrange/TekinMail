@@ -16,7 +16,7 @@ export default {
         bodyText = rawText;
       }
 
-      const targetApiUrl = env.TEKINMAIL_API_URL || 'https://tekinmail.vercel.app/api/incoming-email';
+      const targetApiUrl = env.TEKINMAIL_API_URL || 'https://tekinmail-seven.vercel.app/api/incoming-email';
       const headers = { 'Content-Type': 'application/json' };
 
       // WEBHOOK_SECRET Cloudflare Worker env da sozlang
